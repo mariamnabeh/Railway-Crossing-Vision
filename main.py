@@ -17,6 +17,8 @@ detector = vision.ObjectDetector.create_from_options(options)
 
 camera = cv2.VideoCapture(0)
 
+targets = {"person", "train", "car"}
+
 while True:
     ret, frame = camera.read()
 
@@ -32,24 +34,31 @@ while True:
 
     result = detector.detect(image)
 
-    human_detected = any(
-        detection.categories[0].category_name == "person"
+    found = {
+        detection.categories[0].category_name
         for detection in result.detections
-    )
+    } & targets
 
-    print(1 if human_detected else 0)
+    print(1 if found else 0)
+
+    if found:
+        text = ", ".join(sorted(found)).upper() + " DETECTED"
+        color = (0, 255, 0)
+    else:
+        text = "NOTHING DETECTED"
+        color = (0, 0, 255)
 
     cv2.putText(
         frame,
-        "HUMAN DETECTED" if human_detected else "NO HUMAN",
+        text,
         (20, 40),
         cv2.FONT_HERSHEY_SIMPLEX,
         1,
-        (0, 255, 0) if human_detected else (0, 0, 255),
+        color,
         2
     )
 
-    cv2.imshow("Human Presence Detection", frame)
+    cv2.imshow("Object Detection", frame)
 
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
