@@ -33,7 +33,7 @@ On a Raspberry Pi 3B, use a 64-bit OS and expect low frame rates.
 
 ## Limitations
 
-- The pretrained model will miss objects it was not trained on, such as rocks or donkeys.
+- The pretrained model will miss objects and animals it was not trained on.
 - Detecting the train with the same camera gives a real train too little time to stop.
 - Poor light, fog or dust can cause missed detections.
 - This is an educational prototype and must not be used on a real crossing.
@@ -43,7 +43,7 @@ On a Raspberry Pi 3B, use a 64-bit OS and expect low frame rates.
 - Detect the train early with sensors placed far from the crossing.
 - Send an emergency stop signal to the train when the crossing is blocked.
 - Add radar or LiDAR for bad weather and night.
-- Train a custom YOLO model on donkeys, tuk-tuks, carts and debris.
+- Train a custom YOLO model on more animals, local vehicles and debris.
 - Treat camera or power failure as a danger state, with backup power.
 - Keep a safe exit for anyone trapped between the gates.
 - Test detection accuracy and response time in the field.
