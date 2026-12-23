@@ -1,45 +1,36 @@
 import cv2
-import mediapipe as mp
+from ultralytics import YOLO
 
-from mediapipe.tasks import python
-from mediapipe.tasks.python import vision
-
-options = vision.ObjectDetectorOptions(
-    base_options=python.BaseOptions(
-        model_asset_path="efficientdet_lite0.tflite"
-    ),
-    score_threshold=0.5
-)
-
-detector = vision.ObjectDetector.create_from_options(options)
+model = YOLO("yolo26n.pt")
 camera = cv2.VideoCapture(0)
 
-targets = {"person", "car", "train"}
+animals = {"bird", "cat", "dog", "horse", "sheep", "cow",
+           "elephant", "bear", "zebra", "giraffe"}
 
 while True:
     ret, frame = camera.read()
-
     if not ret:
         print("Camera not working")
         break
 
-    rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-    image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-    result = detector.detect(image)
-
-    found = {
-        d.categories[0].category_name
-        for d in result.detections
-    } & targets
+    result = model(frame, conf=0.5, verbose=False)[0]
+    found = {result.names[int(c)] for c in result.boxes.cls}
 
     train = "train" in found
-    stuck = "person" in found or "car" in found
+    others = found - {"train"}
+    stuck = bool(others)
 
     print("TRAIN:", int(train), "STUCK:", int(stuck))
 
-    if train and stuck:
-        text = "ALARM: OBJECT STUCK"
+    if train and "person" in others:
+        text = "ALARM: PERSON ON TRACK"
         color = (0, 0, 255)
+    elif train and others & animals:
+        text = "ALARM: ANIMAL ON TRACK"
+        color = (0, 128, 255)
+    elif train and others:
+        text = "ALARM: OBJECT ON TRACK"
+        color = (255, 0, 255)
     elif train:
         text = "TRAIN - GATE CLOSED"
         color = (0, 255, 255)
@@ -47,6 +38,7 @@ while True:
         text = "NO TRAIN"
         color = (0, 255, 0)
 
+    frame = result.plot()
     cv2.putText(frame, text, (20, 40),
                 cv2.FONT_HERSHEY_SIMPLEX, 1, color, 2)
     cv2.imshow("Crossing Camera", frame)
@@ -55,5 +47,4 @@ while True:
         break
 
 camera.release()
-detector.close()
 cv2.destroyAllWindows()
