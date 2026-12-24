@@ -17,7 +17,6 @@ A prototype of a railway level crossing that closes the gate when a train arrive
 | Train and person | `ALARM: PERSON ON TRACK` |
 | Train and animal | `ALARM: ANIMAL ON TRACK` |
 | Train and vehicle (car, bus, truck, motorcycle, bicycle) | `ALARM: VEHICLE ON TRACK` |
-| Train and another object | `ALARM: OBJECT DETECTED` |
 
 
 ## Running YOLO
