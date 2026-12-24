@@ -9,14 +9,16 @@ A prototype of a railway level crossing that closes the gate when a train arrive
 - **Current status:** the Tinkercad circuit works and the detection script is provided as `crossing.py`. Connecting the two is the next step.
 
 ## Detection logic
-
 | Camera sees | Message |
 |---|---|
-| No train | `NO TRAIN` |
+| No train and no other objects | `NO TRAIN` |
+| Object detected without train | `OBJECT DETECTED - NO TRAIN` |
 | Train only | `TRAIN - GATE CLOSED` |
 | Train and person | `ALARM: PERSON ON TRACK` |
 | Train and animal | `ALARM: ANIMAL ON TRACK` |
-| Train and another object | `ALARM: OBJECT ON TRACK` |
+| Train and vehicle (car, bus, truck, motorcycle, bicycle) | `ALARM: VEHICLE ON TRACK` |
+| Train and another object | `ALARM: OBJECT DETECTED` |
+
 
 ## Running YOLO
 
