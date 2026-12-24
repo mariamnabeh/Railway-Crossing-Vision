@@ -1,4 +1,3 @@
-
 import cv2
 from ultralytics import YOLO
 
@@ -23,10 +22,13 @@ while True:
 
     result = model(frame, conf=0.5, verbose=False)[0]
 
-    found = {
-        result.names[int(c)]
-        for c in result.boxes.cls
-    }
+    found = set()
+
+    if result.boxes is not None:
+        found = {
+            result.names[int(c)]
+            for c in result.boxes.cls
+        }
 
     train = "train" in found
     people = "person" in found
@@ -34,10 +36,7 @@ while True:
     detected_animals = found & animals
     detected_vehicles = found & vehicles
 
-    others = found - {"train"}
-    stuck = bool(others)
-
-    print("TRAIN:", int(train), "STUCK:", int(stuck))
+    print("TRAIN:", int(train))
 
     if train and people:
         text = "ALARM: PERSON ON TRACK"
@@ -51,17 +50,9 @@ while True:
         text = "ALARM: VEHICLE ON TRACK"
         color = (255, 0, 255)
 
-    elif train and others:
-        text = "ALARM: OBJECT DETECTED"
-        color = (255, 0, 0)
-
     elif train:
         text = "TRAIN - GATE CLOSED"
         color = (0, 255, 255)
-
-    elif stuck:
-        text = "OBJECT DETECTED - NO TRAIN"
-        color = (0, 165, 255)
 
     else:
         text = "NO TRAIN"
