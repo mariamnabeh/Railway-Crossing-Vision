@@ -5,7 +5,7 @@ model = YOLO("yolo26n.pt")
 camera = cv2.VideoCapture(0)
 
 animals = {
-    "bird", "cat", "dog", "horse", "sheep", "cow",
+    "cat", "dog", "horse", "sheep", "cow",
     "elephant", "bear", "zebra", "giraffe"
 }
 
